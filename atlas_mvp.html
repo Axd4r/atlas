@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ATLAS — Customer Recovery</title>
+<style>
+:root{--bg:#0b0d12;--panel:#131720;--panel2:#191f2b;--line:#283142;--muted:#8d98aa;--text:#f3f5f8;--gold:#d7b56d;--green:#72c69a;--red:#e58b8b;--blue:#8db7f0}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif}
+button,input,select,textarea{font:inherit}button{cursor:pointer}
+.shell{display:grid;grid-template-columns:235px 1fr;min-height:100vh}
+aside{background:#0e1118;border-right:1px solid var(--line);padding:25px 16px;display:flex;flex-direction:column}
+.brand{display:flex;align-items:center;gap:11px;padding:0 10px 30px}.logo{width:34px;height:34px;border:1px solid #8b7548;border-radius:10px;display:grid;place-items:center;color:var(--gold);font-weight:800}.brand b{letter-spacing:3px;font-size:17px}.brand small{display:block;color:var(--muted);letter-spacing:1.5px;font-size:9px}
+.nav-label{color:#647084;font-size:10px;letter-spacing:1.5px;padding:8px 12px}
+.nav button{width:100%;border:0;background:transparent;color:#aab3c1;text-align:left;padding:11px 12px;border-radius:9px;margin:2px 0;display:flex;gap:12px;align-items:center}.nav button.active,.nav button:hover{background:#1a202c;color:white}.nav button.active{box-shadow:inset 2px 0 var(--gold)}.nav span{width:17px;color:var(--gold);text-align:center}
+.side-bottom{margin-top:auto;border-top:1px solid var(--line);padding:17px 10px 0;color:var(--muted);font-size:11px}
+main{padding:30px clamp(18px,4vw,48px);max-width:1500px;width:100%;margin:auto}
+.top{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:28px}.eyebrow{color:var(--gold);font-size:10px;letter-spacing:2px;text-transform:uppercase}.top h1{font-size:27px;margin:4px 0 0;letter-spacing:-.7px}.top p{color:var(--muted);margin:4px 0 0}.top-right{display:flex;align-items:center;gap:10px}.local-pill{border:1px solid var(--line);border-radius:20px;padding:7px 11px;color:var(--muted);font-size:11px}
+.btn{border:1px solid var(--line);background:var(--panel2);color:var(--text);border-radius:8px;padding:9px 13px}.btn.primary{background:var(--gold);border-color:var(--gold);color:#17130b;font-weight:700}.btn:hover{filter:brightness(1.1)}.btn.small{padding:6px 9px;font-size:12px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:20px}.card{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:17px}.stat-label{color:var(--muted);font-size:12px}.stat-value{font-size:29px;font-weight:650;margin:7px 0 2px;letter-spacing:-1px}.stat-foot{font-size:11px;color:var(--muted)}.stat-foot.gold{color:var(--gold)}
+.grid-main{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(260px,.85fr);gap:16px}.section-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}.section-head h2{font-size:16px;margin:0}.section-head p{color:var(--muted);font-size:12px;margin:3px 0 0}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:18px;margin-bottom:16px}.bars{display:flex;align-items:end;gap:12px;height:150px;padding:10px 4px 0}.bar-col{flex:1;display:flex;flex-direction:column;justify-content:end;align-items:center;height:100%;gap:7px}.bar{width:min(34px,70%);background:linear-gradient(180deg,#d7b56d,#80683d);border-radius:6px 6px 2px 2px;min-height:3px}.bar-col small{color:var(--muted);font-size:10px}.bar-col em{font-style:normal;color:#d4d9e1;font-size:10px}
+.activity{display:flex;flex-direction:column;gap:0}.activity-item{display:flex;gap:11px;padding:12px 0;border-bottom:1px solid #222a38}.activity-item:last-child{border:0}.dot{width:8px;height:8px;border-radius:50%;background:var(--gold);margin-top:6px;flex:none}.activity-item b{font-size:12px}.activity-item small{display:block;color:var(--muted);font-size:11px;margin-top:2px}
+.view{display:none}.view.active{display:block}
+.toolbar{display:flex;gap:9px;flex-wrap:wrap;margin:14px 0}.field{background:#0e131c;border:1px solid var(--line);border-radius:8px;color:var(--text);padding:9px 11px;min-width:0}.toolbar .field{flex:1;min-width:160px}
+table{width:100%;border-collapse:collapse;text-align:left}th{color:var(--muted);font-size:10px;letter-spacing:1px;text-transform:uppercase;font-weight:600;padding:12px 10px;border-bottom:1px solid var(--line)}td{padding:13px 10px;border-bottom:1px solid #222a38;font-size:12px}tr:last-child td{border:0}.person{font-weight:650}.sub{display:block;color:var(--muted);font-size:10px}.status{display:inline-block;border-radius:20px;padding:4px 8px;font-size:10px;background:#252d3a;color:#c7d0de}.status.new{color:#9fc4ff;background:#1c2c43}.status.contacted{color:#e5c77f;background:#342d1d}.status.interested{color:#c5a9f5;background:#302543}.status.booked{color:#8dd7aa;background:#1c3328}.status.lost{color:#e99a9a;background:#392323}
+.empty{text-align:center;color:var(--muted);padding:28px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.form-grid label,.field-label{display:block;color:var(--muted);font-size:11px;margin-bottom:6px}.form-grid input,.form-grid select,.form-grid textarea{width:100%}.form-grid .full{grid-column:1/-1}
+textarea.field{min-height:85px;resize:vertical}.assistant-box{background:#0e131c;border:1px solid var(--line);border-radius:10px;padding:15px;white-space:pre-wrap;min-height:130px;color:#dce2eb}.hint{color:var(--muted);font-size:11px;margin-top:8px}
+.kpi-row{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.kpi{background:#0e131c;border:1px solid var(--line);border-radius:10px;padding:14px}.kpi strong{font-size:22px;display:block}.kpi span{color:var(--muted);font-size:11px}
+footer{color:#667184;font-size:10px;text-align:center;padding:20px 0}
+.modal-back{position:fixed;inset:0;background:#0009;display:none;align-items:center;justify-content:center;padding:18px;z-index:5}.modal-back.show{display:flex}.modal{width:min(560px,100%);background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:22px;max-height:90vh;overflow:auto}.modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}.modal-head h2{margin:0;font-size:18px}.x{background:none;border:0;color:var(--muted);font-size:22px}
+@media(max-width:900px){.shell{grid-template-columns:1fr}aside{padding:12px 14px;border-right:0;border-bottom:1px solid var(--line)}.brand{padding:0 5px 10px}.nav{display:flex;overflow:auto;gap:4px}.nav-label,.side-bottom{display:none}.nav button{white-space:nowrap;width:auto;padding:9px 11px}.grid-main{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}main{padding-top:22px}}
+@media(max-width:560px){.top{align-items:flex-start;flex-direction:column}.top-right{width:100%;justify-content:space-between}.stats{gap:9px}.card{padding:13px}.stat-value{font-size:24px}.two,.form-grid{grid-template-columns:1fr}.form-grid .full{grid-column:auto}.table-wrap{overflow:auto}table{min-width:620px}}
+</style>
+</head>
+<body>
+<div class="shell">
+<aside>
+  <div class="brand"><div class="logo">A</div><div><b>ATLAS</b><small>CLIENT RECOVERY</small></div></div>
+  <div class="nav-label">WORKSPACE</div>
+  <nav class="nav">
+    <button class="active" data-view="dashboard"><span>◫</span> Overview</button>
+    <button data-view="customers"><span>◎</span> Customers</button>
+    <button data-view="assistant"><span>✧</span> Message assistant</button>
+    <button data-view="analytics"><span>▥</span> Analytics</button>
+    <button data-view="settings"><span>⚙</span> Data & settings</button>
+  </nav>
+  <div class="side-bottom">LOCAL PROTOTYPE · V0.1<br>Data stays in this browser.</div>
+</aside>
+<main>
+  <div class="top">
+    <div><div class="eyebrow">Customer recovery workspace</div><h1 id="pageTitle">Overview</h1><p id="pageDesc">See opportunities that need your attention.</p></div>
+    <div class="top-right"><span class="local-pill">● Local mode</span><button class="btn primary" id="addTop">＋ Add customer</button></div>
+  </div>
+
+  <section class="view active" id="dashboard">
+    <div class="stats">
+      <div class="card"><div class="stat-label">Total inquiries</div><div class="stat-value" id="totalStat">0</div><div class="stat-foot">All customer records</div></div>
+      <div class="card"><div class="stat-label">Need follow-up</div><div class="stat-value" id="followStat">0</div><div class="stat-foot gold">Due today or overdue</div></div>
+      <div class="card"><div class="stat-label">Interested leads</div><div class="stat-value" id="interestedStat">0</div><div class="stat-foot">Potential opportunities</div></div>
+      <div class="card"><div class="stat-label">Booked customers</div><div class="stat-value" id="bookedStat">0</div><div class="stat-foot">Marked as booked</div></div>
+    </div>
+    <div class="grid-main">
+      <div>
+        <div class="panel"><div class="section-head"><div><h2>Lead pipeline</h2><p>Customer status breakdown</p></div><button class="btn small" data-go="customers">View customers →</button></div><div class="bars" id="pipelineBars"></div></div>
+        <div class="panel"><div class="section-head"><div><h2>Follow-ups requiring attention</h2><p>Due today or earlier, excluding booked and lost leads</p></div></div><div class="table-wrap"><table><thead><tr><th>Customer</th><th>Service</th><th>Due</th><th>Status</th></tr></thead><tbody id="dueRows"></tbody></table></div></div>
+      </div>
+      <div>
+        <div class="panel"><div class="section-head"><div><h2>Recent activity</h2><p>Latest customer updates</p></div></div><div class="activity" id="activityList"></div></div>
+        <div class="panel"><div class="section-head"><div><h2>Quick start</h2></div></div><p class="hint">Add a real inquiry, set a follow-up date, and use the message assistant to draft a response. Always review messages before sending.</p><button class="btn primary" style="width:100%;margin-top:12px" id="quickAdd">＋ Create first customer</button></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="view" id="customers">
+    <div class="panel">
+      <div class="section-head"><div><h2>Customer records</h2><p>Track inquiries from first contact through booking.</p></div><button class="btn primary" id="addCustomer">＋ Add customer</button></div>
+      <div class="toolbar"><input class="field" id="search" placeholder="Search name, service, or contact…"><select class="field" id="filter"><option value="all">All statuses</option><option>New</option><option>Contacted</option><option>Interested</option><option>Booked</option><option>Lost</option></select></div>
+      <div class="table-wrap"><table><thead><tr><th>Customer</th><th>Service</th><th>Source</th><th>Follow-up</th><th>Status</th><th>Actions</th></tr></thead><tbody id="customerRows"></tbody></table></div>
+    </div>
+  </section>
+
+  <section class="view" id="assistant">
+    <div class="two">
+      <div class="panel">
+        <div class="section-head"><div><h2>Message assistant</h2><p>Generate a draft using a customer record.</p></div></div>
+        <label class="field-label" for="assistantCustomer">Choose customer</label><select class="field" id="assistantCustomer" style="width:100%;margin-bottom:14px"></select>
+        <label class="field-label" for="messageGoal">Message goal</label><select class="field" id="messageGoal" style="width:100%;margin-bottom:14px"><option value="followup">Follow up on an inquiry</option><option value="availability">Ask about booking</option><option value="thankyou">Thank them after booking</option><option value="reengage">Reconnect with an older inquiry</option></select>
+        <button class="btn primary" id="generate">Generate draft</button>
+        <p class="hint">This first version uses local templates, not a connected AI model.</p>
+      </div>
+      <div class="panel"><div class="section-head"><div><h2>Draft message</h2><p>Review and personalize before sending.</p></div></div><div class="assistant-box" id="draft">Choose a customer and generate a message. No message is sent automatically.</div><div style="display:flex;gap:8px;margin-top:12px"><button class="btn" id="copyDraft">Copy draft</button><button class="btn" id="clearDraft">Clear</button></div></div>
+    </div>
+  </section>
+
+  <section class="view" id="analytics">
+    <div class="panel"><div class="section-head"><div><h2>Performance snapshot</h2><p>Based on records saved in this browser.</p></div></div><div class="kpi-row"><div class="kpi"><strong id="conversion">0%</strong><span>Booked / total inquiries</span></div><div class="kpi"><strong id="openLeads">0</strong><span>Open inquiries</span></div><div class="kpi"><strong id="overdueCount">0</strong><span>Overdue follow-ups</span></div></div></div>
+    <div class="panel"><div class="section-head"><div><h2>Status distribution</h2><p>Count of customer records by current status.</p></div></div><div class="bars" id="analyticsBars"></div></div>
+    <p class="hint">These are operational counts, not revenue attribution. Add revenue tracking only after customer demand and workflow are validated.</p>
+  </section>
+
+  <section class="view" id="settings">
+    <div class="panel"><div class="section-head"><div><h2>Data & settings</h2><p>Your prototype data is stored in this browser only.</p></div></div>
+      <div class="two">
+        <div><h3 style="font-size:14px">Export your data</h3><p class="hint">Download customer records as a JSON backup.</p><button class="btn" id="export">↓ Export JSON backup</button></div>
+        <div><h3 style="font-size:14px">Import a backup</h3><p class="hint">Restore a previously exported ATLAS JSON file.</p><input type="file" id="importFile" accept=".json,application/json" class="field" style="width:100%"></div>
+      </div>
+      <hr style="border:0;border-top:1px solid var(--line);margin:22px 0">
+      <h3 style="font-size:14px">Demo data</h3><p class="hint">Load fictional sample customers to explore the dashboard. This replaces current records.</p><button class="btn" id="loadDemo">Load sample data</button> <button class="btn" id="clearAll" style="color:var(--red)">Delete all local data</button>
+      <p class="hint" style="margin-top:18px">Privacy note: do not enter sensitive personal information. This prototype has no authentication, encryption, cloud backup, or multi-user access. Browser data can be lost if site data is cleared.</p>
+    </div>
+  </section>
+  <footer>ATLAS V0.1 · Prototype only · No external services connected</footer>
+</main>
+</div>
+
+<div class="modal-back" id="modal">
+  <div class="modal">
+    <div class="modal-head"><h2 id="modalTitle">Add customer</h2><button class="x" id="closeModal">×</button></div>
+    <form id="customerForm">
+      <input type="hidden" id="recordId">
+      <div class="form-grid">
+        <div><label class="field-label">Customer name *</label><input class="field" id="name" required maxlength="80" placeholder="Jordan Lee"></div>
+        <div><label class="field-label">Phone</label><input class="field" id="phone" maxlength="30" placeholder="Optional"></div>
+        <div><label class="field-label">Email</label><input class="field" id="email" type="email" maxlength="120" placeholder="Optional"></div>
+        <div><label class="field-label">Service / product</label><input class="field" id="service" maxlength="100" placeholder="e.g. Hair appointment"></div>
+        <div><label class="field-label">Lead source</label><select class="field" id="source"><option>Instagram</option><option>Phone</option><option>Walk-in</option><option>Website</option><option>Referral</option><option>Other</option></select></div>
+        <div><label class="field-label">Status</label><select class="field" id="status"><option>New</option><option>Contacted</option><option>Interested</option><option>Booked</option><option>Lost</option></select></div>
+        <div><label class="field-label">Next follow-up</label><input class="field" id="nextFollowUp" type="date"></div>
+        <div><label class="field-label">Last contact</label><input class="field" id="lastContact" type="date"></div>
+        <div class="full"><label class="field-label">Notes</label><textarea class="field" id="notes" maxlength="500" placeholder="What did they ask about?"></textarea></div>
+      </div>
+      <div style="display:flex;justify-content:flex-end;gap:9px;margin-top:18px"><button type="button" class="btn" id="cancelModal">Cancel</button><button class="btn primary" type="submit">Save customer</button></div>
+    </form>
+  </div>
+</div>
+<script>
+const KEY='atlas_customers_v1';
+let customers=load();
+let activities=JSON.parse(localStorage.getItem('atlas_activity_v1')||'[]');
+const $=id=>document.getElementById(id);
+const today=()=>new Date().toISOString().slice(0,10);
+const uid=()=>Math.random().toString(36).slice(2,10)+Date.now().toString(36);
+function load(){try{return JSON.parse(localStorage.getItem(KEY)||'[]')}catch{return []}}
+function save(){localStorage.setItem(KEY,JSON.stringify(customers));localStorage.setItem('atlas_activity_v1',JSON.stringify(activities))}
+function log(text){activities.unshift({text,at:new Date().toISOString()});activities=activities.slice(0,12);save()}
+function esc(s=''){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function statusClass(s){return s.toLowerCase()}
+function due(c){return c.nextFollowUp && c.nextFollowUp<=today() && !['Booked','Lost'].includes(c.status)}
+function fmt(d){if(!d)return '—';const x=new Date(d+'T12:00:00');return x.toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'})}
+function render(){
+ const total=customers.length, booked=customers.filter(c=>c.status==='Booked').length, interested=customers.filter(c=>c.status==='Interested').length, follow=customers.filter(due).length;
+ $('totalStat').textContent=total;$('followStat').textContent=follow;$('interestedStat').textContent=interested;$('bookedStat').textContent=booked;
+ const statuses=['New','Contacted','Interested','Booked','Lost'];
+ const counts=statuses.map(s=>customers.filter(c=>c.status===s).length), max=Math.max(1,...counts);
+ const bars=counts.map((n,i)=>`<div class="bar-col"><em>${n}</em><div class="bar" style="height:${Math.max(3,n/max*100)}%"></div><small>${statuses[i]}</small></div>`).join('');
+ $('pipelineBars').innerHTML=bars;$('analyticsBars').innerHTML=bars;
+ const dueList=customers.filter(due).sort((a,b)=>a.nextFollowUp.localeCompare(b.nextFollowUp));
+ $('dueRows').innerHTML=dueList.length?dueList.map(c=>`<tr><td><span class="person">${esc(c.name)}</span><span class="sub">${esc(c.phone||c.email||'No contact details')}</span></td><td>${esc(c.service||'—')}</td><td>${fmt(c.nextFollowUp)}</td><td><span class="status ${statusClass(c.status)}">${esc(c.status)}</span></td></tr>`).join(''):'<tr><td colspan="4" class="empty">No follow-ups due. Add a customer and set a date.</td></tr>';
+ $('activityList').innerHTML=activities.length?activities.slice(0,6).map(a=>`<div class="activity-item"><div class="dot"></div><div><b>${esc(a.text)}</b><small>${new Date(a.at).toLocaleString()}</small></div></div>`).join(''):'<div class="empty">Activity will appear here as you use ATLAS.</div>';
+ $('conversion').textContent=total?Math.round(booked/total*100)+'%':'0%';$('openLeads').textContent=customers.filter(c=>!['Booked','Lost'].includes(c.status)).length;$('overdueCount').textContent=customers.filter(c=>c.nextFollowUp && c.nextFollowUp<today() && !['Booked','Lost'].includes(c.status)).length;
+ renderCustomers();renderAssistantOptions();
+}
+function renderCustomers(){
+ const q=$('search').value.toLowerCase(), f=$('filter').value;
+ const rows=customers.filter(c=>(f==='all'||c.status===f)&&[c.name,c.phone,c.email,c.service,c.source].join(' ').toLowerCase().includes(q));
+ $('customerRows').innerHTML=rows.length?rows.map(c=>`<tr><td><span class="person">${esc(c.name)}</span><span class="sub">${esc(c.phone||c.email||'')}</span></td><td>${esc(c.service||'—')}</td><td>${esc(c.source||'—')}</td><td>${fmt(c.nextFollowUp)}</td><td><span class="status ${statusClass(c.status)}">${esc(c.status)}</span></td><td><button class="btn small" onclick="editCustomer('${c.id}')">Edit</button> <button class="btn small" onclick="deleteCustomer('${c.id}')" aria-label="Delete ${esc(c.name)}">×</button></td></tr>`).join(''):'<tr><td colspan="6" class="empty">No matching customers.</td></tr>';
+}
+function renderAssistantOptions(){
+ $('assistantCustomer').innerHTML=customers.length?customers.map(c=>`<option value="${c.id}">${esc(c.name)} — ${esc(c.service||'Inquiry')}</option>`).join(''):'<option value="">Add a customer first</option>';
+}
+function openModal(c=null){
+ $('customerForm').reset();$('recordId').value=c?.id||'';$('modalTitle').textContent=c?'Edit customer':'Add customer';
+ ['name','phone','email','service','source','status','nextFollowUp','lastContact','notes'].forEach(k=>$(k).value=c?.[k]??({source:'Instagram',status:'New',lastContact:today()}[k]||''));
+ $('modal').classList.add('show');$('name').focus();
+}
+function closeModal(){$('modal').classList.remove('show')}
+function editCustomer(id){const c=customers.find(x=>x.id===id);if(c)openModal(c)}
+function deleteCustomer(id){const c=customers.find(x=>x.id===id);if(!c||!confirm(`Delete ${c.name}?`))return;customers=customers.filter(x=>x.id!==id);log('Deleted customer record: '+c.name);save();render()}
+$('customerForm').addEventListener('submit',e=>{e.preventDefault();const id=$('recordId').value;const old=customers.find(c=>c.id===id);const c={id:id||uid(),name:$('name').value.trim(),phone:$('phone').value.trim(),email:$('email').value.trim(),service:$('service').value.trim(),source:$('source').value,status:$('status').value,nextFollowUp:$('nextFollowUp').value,lastContact:$('lastContact').value,notes:$('notes').value.trim(),createdAt:old?.createdAt||today(),updatedAt:new Date().toISOString()};if(old){customers=customers.map(x=>x.id===id?c:x);log('Updated customer: '+c.name)}else{customers.unshift(c);log('Added new inquiry: '+c.name)}save();closeModal();render()});
+document.querySelectorAll('.nav button').forEach(b=>b.addEventListener('click',()=>showView(b.dataset.view)));
+document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>showView(b.dataset.go)));
+function showView(id){document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id===id));document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.view===id));const names={dashboard:['Overview','See opportunities that need your attention.'],customers:['Customers','Manage inquiries and follow-ups.'],assistant:['Message assistant','Prepare customer messages for human review.'],analytics:['Analytics','Understand your inquiry pipeline.'],settings:['Data & settings','Manage your local prototype data.']};$('pageTitle').textContent=names[id][0];$('pageDesc').textContent=names[id][1]}
+['addTop','addCustomer','quickAdd'].forEach(id=>$(id).addEventListener('click',()=>openModal()));
+$('closeModal').onclick=closeModal;$('cancelModal').onclick=closeModal;$('modal').addEventListener('click',e=>{if(e.target===$('modal'))closeModal()});
+$('search').addEventListener('input',renderCustomers);$('filter').addEventListener('change',renderCustomers);
+$('generate').onclick=()=>{const c=customers.find(x=>x.id===$('assistantCustomer').value);if(!c){$('draft').textContent='Add a customer record first.';return}const goal=$('messageGoal').value;const first=c.name.split(' ')[0];const service=c.service||'your inquiry';let msg='';if(goal==='followup')msg=`Hi ${first}, just following up on your inquiry about ${service}. I wanted to see if you had any questions or if you'd like help with the next step. Happy to help!`;if(goal==='availability')msg=`Hi ${first}, thanks for your interest in ${service}. Are there particular days or times that work best for you? I can help you check availability.`;if(goal==='thankyou')msg=`Hi ${first}, thank you for booking with us! We appreciate your business and look forward to seeing you. Please reach out if you have any questions before your appointment.`;if(goal==='reengage')msg=`Hi ${first}, hope you're doing well! You previously asked us about ${service}, and I wanted to check whether you're still interested. No pressure — we're happy to help if the timing is right.`;$('draft').textContent=msg;log('Generated message draft for '+c.name)};
+$('copyDraft').onclick=async()=>{const t=$('draft').textContent;try{await navigator.clipboard.writeText(t);$('copyDraft').textContent='Copied!';setTimeout(()=>$('copyDraft').textContent='Copy draft',1400)}catch{alert('Clipboard access unavailable. Select and copy the draft manually.')}};
+$('clearDraft').onclick=()=>$('draft').textContent='Choose a customer and generate a message. No message is sent automatically.';
+$('export').onclick=()=>{const blob=new Blob([JSON.stringify({app:'ATLAS',version:1,exportedAt:new Date().toISOString(),customers,activities},null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='atlas-backup.json';a.click();URL.revokeObjectURL(a.href)};
+$('importFile').onchange=async e=>{const file=e.target.files[0];if(!file)return;try{const data=JSON.parse(await file.text());if(!Array.isArray(data.customers))throw Error('Invalid backup');if(!confirm('Import and replace current customer records?'))return;customers=data.customers;activities=Array.isArray(data.activities)?data.activities:[];save();render();alert('Backup imported.')}catch(err){alert('Could not import this file: '+err.message)}e.target.value=''};
+$('loadDemo').onclick=()=>{if(!confirm('Replace current records with fictional sample data? Export a backup first if needed.'))return;customers=[{id:uid(),name:'Jordan Lee',phone:'555-0101',email:'jordan@example.com',service:'Hair appointment',source:'Instagram',status:'New',lastContact:today(),nextFollowUp:today(),notes:'Asked about weekend availability.',createdAt:today()},{id:uid(),name:'Taylor Morgan',phone:'555-0102',email:'taylor@example.com',service:'Color consultation',source:'Website',status:'Interested',lastContact:today(),nextFollowUp:today(),notes:'Considering a consultation.',createdAt:today()},{id:uid(),name:'Casey Rivera',phone:'555-0103',email:'casey@example.com',service:'Trim',source:'Referral',status:'Booked',lastContact:today(),nextFollowUp:'',notes:'Appointment confirmed.',createdAt:today()},{id:uid(),name:'Sam Patel',phone:'555-0104',email:'sam@example.com',service:'Styling',source:'Phone',status:'Contacted',lastContact:today(),nextFollowUp:today(),notes:'Requested pricing details.',createdAt:today()},{id:uid(),name:'Avery Brooks',phone:'555-0105',email:'avery@example.com',service:'Hair treatment',source:'Walk-in',status:'Lost',lastContact:today(),nextFollowUp:'',notes:'Not moving forward.',createdAt:today()}];activities=[];log('Loaded fictional sample records');save();render();showView('dashboard')};
+$('clearAll').onclick=()=>{if(!confirm('Permanently delete all ATLAS records from this browser?'))return;customers=[];activities=[];save();render()};
+render();
+</script>
+</body>
+</html>
