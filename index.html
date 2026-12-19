@@ -32,6 +32,18 @@ footer{color:#667184;font-size:10px;text-align:center;padding:20px 0}
 .modal-back{position:fixed;inset:0;background:#0009;display:none;align-items:center;justify-content:center;padding:18px;z-index:5}.modal-back.show{display:flex}.modal{width:min(560px,100%);background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:22px;max-height:90vh;overflow:auto}.modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}.modal-head h2{margin:0;font-size:18px}.x{background:none;border:0;color:var(--muted);font-size:22px}
 @media(max-width:900px){.shell{grid-template-columns:1fr}aside{padding:12px 14px;border-right:0;border-bottom:1px solid var(--line)}.brand{padding:0 5px 10px}.nav{display:flex;overflow:auto;gap:4px}.nav-label,.side-bottom{display:none}.nav button{white-space:nowrap;width:auto;padding:9px 11px}.grid-main{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}main{padding-top:22px}}
 @media(max-width:560px){.top{align-items:flex-start;flex-direction:column}.top-right{width:100%;justify-content:space-between}.stats{gap:9px}.card{padding:13px}.stat-value{font-size:24px}.two,.form-grid{grid-template-columns:1fr}.form-grid .full{grid-column:auto}.table-wrap{overflow:auto}table{min-width:620px}}
+
+/* V0.1.1 responsive layout */
+.shell{grid-template-columns:235px minmax(0,1fr)}
+main,aside,.view,.panel,.grid-main>div,.two>*,.form-grid>*,.kpi,.card,.bar-col{min-width:0}
+.table-wrap{max-width:100%;overflow-x:auto}
+.field{max-width:100%}.assistant-box{overflow-wrap:anywhere}
+body.modal-open{overflow:hidden}
+.modal-back{overflow:auto;overscroll-behavior:contain}
+.modal{max-height:calc(100vh - 36px);max-height:calc(100dvh - 36px);overscroll-behavior:contain}
+.modal-head{position:sticky;top:-22px;background:var(--panel);z-index:1;padding:8px 0}
+@media(max-width:900px){.shell{grid-template-columns:minmax(0,1fr)}.nav{max-width:100%;scrollbar-width:thin}.nav button{flex:none;min-height:44px}.grid-main{grid-template-columns:minmax(0,1fr)} }
+@media(max-width:560px){main{padding:18px 12px}.panel{padding:13px}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.two,.form-grid,.kpi-row{grid-template-columns:minmax(0,1fr)}.field,input,select,textarea{font-size:16px}.field{min-height:44px}.btn{min-height:44px}.modal-back{padding:10px;align-items:flex-start}.modal{width:100%;padding:16px;max-height:calc(100vh - 20px);max-height:calc(100dvh - 20px)}.modal-head{top:-16px}.form-grid input[type=date]{display:block;min-width:0;width:100%;-webkit-appearance:none;appearance:none}.bars{gap:4px}.bar-col small{font-size:9px;overflow-wrap:anywhere;text-align:center}.section-head{gap:8px;flex-wrap:wrap}.nav button{padding:9px 10px}.toolbar .field{min-width:0;flex-basis:100%}.top-right{flex-wrap:wrap}.x{min-width:44px;min-height:44px}}
 </style>
 </head>
 <body>
@@ -46,7 +58,7 @@ footer{color:#667184;font-size:10px;text-align:center;padding:20px 0}
     <button data-view="analytics"><span>▥</span> Analytics</button>
     <button data-view="settings"><span>⚙</span> Data & settings</button>
   </nav>
-  <div class="side-bottom">LOCAL PROTOTYPE · V0.1<br>Data stays in this browser.</div>
+  <div class="side-bottom">LOCAL PROTOTYPE · V0.1.1<br>Data stays in this browser.</div>
 </aside>
 <main>
   <div class="top">
@@ -111,7 +123,7 @@ footer{color:#667184;font-size:10px;text-align:center;padding:20px 0}
       <p class="hint" style="margin-top:18px">Privacy note: do not enter sensitive personal information. This prototype has no authentication, encryption, cloud backup, or multi-user access. Browser data can be lost if site data is cleared.</p>
     </div>
   </section>
-  <footer>ATLAS V0.1 · Prototype only · No external services connected</footer>
+  <footer>ATLAS V0.1.1 · Prototype only · No external services connected</footer>
 </main>
 </div>
 
@@ -125,7 +137,7 @@ footer{color:#667184;font-size:10px;text-align:center;padding:20px 0}
         <div><label class="field-label">Phone</label><input class="field" id="phone" maxlength="30" placeholder="Optional"></div>
         <div><label class="field-label">Email</label><input class="field" id="email" type="email" maxlength="120" placeholder="Optional"></div>
         <div><label class="field-label">Service / product</label><input class="field" id="service" maxlength="100" placeholder="e.g. Hair appointment"></div>
-        <div><label class="field-label">Lead source</label><select class="field" id="source"><option>Instagram</option><option>Phone</option><option>Walk-in</option><option>Website</option><option>Referral</option><option>Other</option></select></div>
+        <div><label class="field-label">Lead source</label><select class="field" id="source"><option>Instagram</option><option>Booksy</option><option>Phone</option><option>Walk-in</option><option>Website</option><option>Referral</option><option>Other</option></select></div>
         <div><label class="field-label">Status</label><select class="field" id="status"><option>New</option><option>Contacted</option><option>Interested</option><option>Booked</option><option>Lost</option></select></div>
         <div><label class="field-label">Next follow-up</label><input class="field" id="nextFollowUp" type="date"></div>
         <div><label class="field-label">Last contact</label><input class="field" id="lastContact" type="date"></div>
@@ -173,9 +185,9 @@ function renderAssistantOptions(){
 function openModal(c=null){
  $('customerForm').reset();$('recordId').value=c?.id||'';$('modalTitle').textContent=c?'Edit customer':'Add customer';
  ['name','phone','email','service','source','status','nextFollowUp','lastContact','notes'].forEach(k=>$(k).value=c?.[k]??({source:'Instagram',status:'New',lastContact:today()}[k]||''));
- $('modal').classList.add('show');$('name').focus();
+ $('modal').classList.add('show');document.body.classList.add('modal-open');$('modal').querySelector('.modal').scrollTop=0;
 }
-function closeModal(){$('modal').classList.remove('show')}
+function closeModal(){$('modal').classList.remove('show');document.body.classList.remove('modal-open')}
 function editCustomer(id){const c=customers.find(x=>x.id===id);if(c)openModal(c)}
 function deleteCustomer(id){const c=customers.find(x=>x.id===id);if(!c||!confirm(`Delete ${c.name}?`))return;customers=customers.filter(x=>x.id!==id);log('Deleted customer record: '+c.name);save();render()}
 $('customerForm').addEventListener('submit',e=>{e.preventDefault();const id=$('recordId').value;const old=customers.find(c=>c.id===id);const c={id:id||uid(),name:$('name').value.trim(),phone:$('phone').value.trim(),email:$('email').value.trim(),service:$('service').value.trim(),source:$('source').value,status:$('status').value,nextFollowUp:$('nextFollowUp').value,lastContact:$('lastContact').value,notes:$('notes').value.trim(),createdAt:old?.createdAt||today(),updatedAt:new Date().toISOString()};if(old){customers=customers.map(x=>x.id===id?c:x);log('Updated customer: '+c.name)}else{customers.unshift(c);log('Added new inquiry: '+c.name)}save();closeModal();render()});
@@ -185,7 +197,7 @@ function showView(id){document.querySelectorAll('.view').forEach(v=>v.classList.
 ['addTop','addCustomer','quickAdd'].forEach(id=>$(id).addEventListener('click',()=>openModal()));
 $('closeModal').onclick=closeModal;$('cancelModal').onclick=closeModal;$('modal').addEventListener('click',e=>{if(e.target===$('modal'))closeModal()});
 $('search').addEventListener('input',renderCustomers);$('filter').addEventListener('change',renderCustomers);
-$('generate').onclick=()=>{const c=customers.find(x=>x.id===$('assistantCustomer').value);if(!c){$('draft').textContent='Add a customer record first.';return}const goal=$('messageGoal').value;const first=c.name.split(' ')[0];const service=c.service||'your inquiry';let msg='';if(goal==='followup')msg=`Hi ${first}, just following up on your inquiry about ${service}. I wanted to see if you had any questions or if you'd like help with the next step. Happy to help!`;if(goal==='availability')msg=`Hi ${first}, thanks for your interest in ${service}. Are there particular days or times that work best for you? I can help you check availability.`;if(goal==='thankyou')msg=`Hi ${first}, thank you for booking with us! We appreciate your business and look forward to seeing you. Please reach out if you have any questions before your appointment.`;if(goal==='reengage')msg=`Hi ${first}, hope you're doing well! You previously asked us about ${service}, and I wanted to check whether you're still interested. No pressure — we're happy to help if the timing is right.`;$('draft').textContent=msg;log('Generated message draft for '+c.name)};
+$('generate').onclick=()=>{const c=customers.find(x=>x.id===$('assistantCustomer').value);if(!c){$('draft').textContent='Add a customer record first.';return}const goal=$('messageGoal').value;const first=c.name.split(' ')[0];const service=c.service||'your inquiry';let msg='';if(goal==='followup')msg=`Hey ${first}, just checking in about ${service}. Still looking to book? Let me know what day works for you and I can check my schedule.`;if(goal==='availability')msg=`Hi ${first}, thanks for your interest in ${service}. Are there particular days or times that work best for you? I can help you check availability.`;if(goal==='thankyou')msg=`Hey ${first}, thanks for booking! Looking forward to seeing you. Let me know if you have any questions before your appointment.`;if(goal==='reengage')msg=`Hey ${first}, hope you’re doing well! Just checking whether you’re still interested in ${service}. If you want to book, let me know what day works for you.`;$('draft').textContent=msg;log('Generated message draft for '+c.name)};
 $('copyDraft').onclick=async()=>{const t=$('draft').textContent;try{await navigator.clipboard.writeText(t);$('copyDraft').textContent='Copied!';setTimeout(()=>$('copyDraft').textContent='Copy draft',1400)}catch{alert('Clipboard access unavailable. Select and copy the draft manually.')}};
 $('clearDraft').onclick=()=>$('draft').textContent='Choose a customer and generate a message. No message is sent automatically.';
 $('export').onclick=()=>{const blob=new Blob([JSON.stringify({app:'ATLAS',version:1,exportedAt:new Date().toISOString(),customers,activities},null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='atlas-backup.json';a.click();URL.revokeObjectURL(a.href)};
